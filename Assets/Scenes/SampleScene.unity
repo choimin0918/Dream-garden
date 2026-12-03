@@ -3043,6 +3043,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRespawn
   respawnPoint: {fileID: 2100000008}
   deathY: -10
+  applyFallDamage: 0
 --- !u!114 &1637174872
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3061,6 +3062,7 @@ MonoBehaviour:
   jumpForce: 13
   coyoteTime: 0.12
   jumpBufferTime: 0.12
+  variableJumpCutMultiplier: 0.5
   fallGravityMultiplier: 2.2
   lowJumpGravityMultiplier: 1.8
   groundCheck: {fileID: 0}
@@ -3068,11 +3070,14 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
+  groundCheckMaxUpwardSpeed: 0.05
   topSurfaceTolerance: 0.08
   fallWhenCenterOffPlatform: 1
   ledgeSlipSpeed: 3
   removeWallFriction: 1
   spriteRenderer: {fileID: 0}
+  hitBlinkFrequency: 12
+  hitBlinkMinAlpha: 0.35
   maxAirJumps: 1
   airJumpForceMultiplier: 0.9
   dashSpeed: 20
@@ -3082,22 +3087,6 @@ MonoBehaviour:
   dashGrantsInvulnerability: 0
   unlockAllForTesting: 1
   hurtStunTime: 0.25
---- !u!114 &1987654321
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1637174870}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7c3b2b5f48b8476b9d2a1f20a8d7c641, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerSpriteAnimator
-  idleFps: 7
-  runFps: 12
-  dashFps: 12
-  moveThreshold: 0.15
 --- !u!61 &1637174873
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -3134,7 +3123,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 1.5, y: 2}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -3211,7 +3200,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 25828a88f3ff5aa893bfb476f4e88f77, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -3896,6 +3885,53 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1987654321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1637174870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c3b2b5f48b8476b9d2a1f20a8d7c641, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSpriteAnimator
+  resourcesFolder: PlayerSprites
+  idlePrefix: idel
+  idleFrameCount: 5
+  runPrefix: run
+  runFrameCount: 8
+  dashPrefix: dash
+  dashFrameCount: 2
+  jumpPrefix: jump
+  jumpFrameCount: 2
+  airPrefix: air
+  airFrameCount: 2
+  fallPrefix: fall
+  fallFrameCount: 2
+  attack1Prefix: attack_1
+  attack1FrameCount: 4
+  attack2Prefix: attack_2
+  attack2FrameCount: 4
+  attack3Prefix: attack_3
+  attack3FrameCount: 3
+  hurtPrefix: hurt
+  hurtFrameCount: 1
+  deathPrefix: death
+  deathFrameCount: 6
+  idleFps: 7
+  runFps: 12
+  dashFps: 12
+  jumpFps: 9
+  airFps: 5
+  fallFps: 9
+  hurtFps: 10
+  deathFps: 8
+  moveThreshold: 0.15
+  verticalStateThreshold: 0.5
+  hurtDuration: 0.25
+  defaultAttackDuration: 0.26
 --- !u!1 &2030744705
 GameObject:
   m_ObjectHideFlags: 0

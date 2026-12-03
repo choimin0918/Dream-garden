@@ -50,6 +50,7 @@ public static class INVENTORY
     public static void ApplyRun()
     {
         Data.gears += RUNTRACKER.Gears;
+        RUNTRACKER.Gears = 0;
         foreach (ITEMDATA item in RUNTRACKER.Items)
             Data.itemNames.Add(item.itemName);
         Save();
@@ -76,7 +77,13 @@ public static class INVENTORY
         Save();
         return true;
     }
-
+    public static bool SpendGears(int amount)
+    {
+        if (amount < 0 || Data.gears < amount) return false;
+        Data.gears -= amount;
+        Save();
+        return true;
+    }
     // ---- 식물/동물 보유 여부 (장착 목록, 소지품 표시에 사용) ----
     public static bool IsOwned(ITEMDATA item)
     {

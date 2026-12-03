@@ -19,19 +19,11 @@ MonoBehaviour:
     position: {x: 3.5, y: 1, z: 0}
     rotationZ: 0
     scale: {x: 0.8, y: 0.8, z: 1}
-  - prefab: {fileID: 1000, guid: 52564361cae597f47259db7ed81260b8, type: 3}
-    position: {x: 4, y: 0, z: 0}
-    rotationZ: 0
-    scale: {x: 0.8, y: 0.8, z: 1}
-  - prefab: {fileID: 1000, guid: 52564361cae597f47259db7ed81260b8, type: 3}
-    position: {x: 5, y: -0.5, z: 0}
-    rotationZ: 0
-    scale: {x: 0.8, y: 0.8, z: 1}
-  - prefab: {fileID: 1000, guid: 8ef3d9349681a072dcf571f903455615, type: 3}
-    position: {x: 7.5, y: -0.5, z: 0}
+  - prefab: {fileID: 1000, guid: 8f3a61c2d7e94b0f9a15c8e2b4d60a73, type: 3}
+    position: {x: 2.5, y: -0.5, z: 0}
     rotationZ: 0
     scale: {x: 1, y: 1, z: 1}
-  - prefab: {fileID: 1000, guid: b8bf85b6bef44fe95b9c4ccd2b8f90b8, type: 3}
-    position: {x: 6.5, y: -0.5, z: 0}
+  - prefab: {fileID: 1000, guid: 8f3a61c2d7e94b0f9a15c8e2b4d60a73, type: 3}
+    position: {x: 4.5, y: 0, z: 0}
     rotationZ: 0
     scale: {x: 1, y: 1, z: 1}
