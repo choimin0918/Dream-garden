@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0191fb62a70e6a74ea4826da66fe6adf, type: 3}
+  m_Name: PLANT_DANDELION
+  m_EditorClassIdentifier: 
+  itemName: "\uBBFC\uB4E4\uB808"
+  type: 0
+  icon: {fileID: 0}
+  description: 
+  startUnlocked: 0
+  unlockAfterClears: 0
+  growsInto: {fileID: 0}
+  growAfterClears: 2

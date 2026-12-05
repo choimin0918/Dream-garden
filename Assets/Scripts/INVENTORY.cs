@@ -19,6 +19,7 @@ public class INVENTORYSAVE
     public List<string> itemNames = new List<string>();          // 쌓이는 아이템 (이름 반복 = 개수)
     public List<string> unlockedNames = new List<string>();      // 해금된 식물/동물
     public List<POTSTATE> pots = new List<POTSTATE>();           // 화분 상태
+    public List<string> bundleDonated = new List<string>();   // "번들ID|칸이름" 형태로 넣은 칸 기록
 }
 
 public static class INVENTORY
@@ -83,6 +84,49 @@ public static class INVENTORY
         Data.gears -= amount;
         Save();
         return true;
+    }
+    // ---- 번들 ----
+    public static bool IsDonated(string bundleId, string key)
+    {
+        return Data.bundleDonated.Contains(bundleId + "|" + key);
+    }
+
+    public static void SetDonated(string bundleId, string key)
+    {
+        string entry = bundleId + "|" + key;
+        if (!Data.bundleDonated.Contains(entry)) Data.bundleDonated.Add(entry);
+        Save();
+    }
+
+    public static void ResetBundle(string bundleId)
+    {
+        Data.bundleDonated.RemoveAll(s => s.StartsWith(bundleId + "|"));
+        Save();
+    }
+
+    // 낼 수 있는 아이템인지: 쌓이는 아이템이 있거나, 해금으로 얻은 식물/동물
+    public static bool CanTake(ITEMDATA item)
+    {
+        return item != null && (Count(item.itemName) > 0 || Data.unlockedNames.Contains(item.itemName));
+    }
+
+    // 아이템 하나를 소지품에서 뺌 (처음부터 가진 식물은 낼 수 없음)
+    public static bool TakeOne(ITEMDATA item)
+    {
+        if (item == null) return false;
+
+        if (Count(item.itemName) > 0)
+        {
+            Data.itemNames.Remove(item.itemName);
+            Save();
+            return true;
+        }
+        if (Data.unlockedNames.Remove(item.itemName))
+        {
+            Save();
+            return true;
+        }
+        return false;
     }
     // ---- 식물/동물 보유 여부 (장착 목록, 소지품 표시에 사용) ----
     public static bool IsOwned(ITEMDATA item)

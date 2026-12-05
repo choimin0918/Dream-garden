@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1a5d7d10caddf4bbd45c988578b6b0, type: 3}
+  m_Name: BUNDLE_1
+  m_EditorClassIdentifier: 
+  bundleId: BUNDLE1
+  bundleName: "\uC2A4\uD14C\uC774\uC9C0 1 \uBC88\uB4E4"
+  image: {fileID: 0}
+  items:
+  - {fileID: 11400000, guid: dd3c730d0cf386a4aad8825afafa944a, type: 2}
+  - {fileID: 11400000, guid: 7a1bfb23401d48c4d8d0be258b56541b, type: 2}
+  - {fileID: 11400000, guid: ccf6ceae53bdd134398e7878134fb7b3, type: 2}
+  - {fileID: 11400000, guid: e0aa7cd6e02c2d043a7a552aa35d0d56, type: 2}
+  - {fileID: 11400000, guid: 7ed73dabc1779fe4abbc8fbe1b6ef804, type: 2}
+  gearCost: 5
+  consumeItems: 1

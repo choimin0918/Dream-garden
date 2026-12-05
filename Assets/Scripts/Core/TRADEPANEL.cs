@@ -2,14 +2,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+// 화면 A 오른쪽의 교환창 (목록 선택, 교환 처리). 열고 닫기는 CORESCREEN이 담당
 public class TRADEPANEL : MonoBehaviour
 {
-    public static TRADEPANEL Instance;
-    const string POPUPID = "Trade";
-
-    [Header("패널")]
-    public GameObject panel;
-    public Button closeButton;
+    [Header("교환 UI")]
     public Button tradeButton;
     public Text gearText;
     public Text messageText;
@@ -27,8 +23,7 @@ public class TRADEPANEL : MonoBehaviour
     public string currencyName = "톱니바퀴";
     public Sprite gearIcon;                  // 비워두면 이름 글자로 표시
 
-    [Header("기타")]
-    public bool pauseGame = true;
+    [Header("색")]
     public Color rowColor = new Color(0.98f, 0.98f, 0.96f, 1f);
     public Color rowSelectedColor = new Color(1f, 0.95f, 0.66f, 1f);
     public Color rowDisabledColor = new Color(0.94f, 0.81f, 0.79f, 1f);   // 톱니바퀴가 모자란 줄
@@ -36,44 +31,17 @@ public class TRADEPANEL : MonoBehaviour
     readonly List<Image> rowFrames = new List<Image>();
     int selected = -1;
 
-    public bool IsOpen { get { return panel != null && panel.activeSelf; } }
-
     void Awake()
     {
-        Instance = this;
-    }
-
-    void Start()
-    {
-        if (panel != null) panel.SetActive(false);
-        if (closeButton != null) closeButton.onClick.AddListener(Close);
         if (tradeButton != null) tradeButton.onClick.AddListener(OnTrade);
     }
 
-    void Update()
+    // CORESCREEN이 화면 A를 열 때마다 호출
+    public void Rebuild()
     {
-        if (IsOpen && GARDENINPUT.CancelPressed) Close();
-    }
-
-    // ---------- 열기 / 닫기 ----------
-    public void Open()
-    {
-        if (IsOpen) return;
-        if (Time.timeScale == 0f || UIManager.Instance.IsAnyPopupOpen) return;   // 이미 멈췄거나 다른 팝업이 열려 있으면 열지 않음
-
         BuildRows();
         selected = (table != null && table.trades.Count > 0) ? 0 : -1;
         UpdateView("");
-
-        panel.SetActive(true);
-        UIManager.Instance.SetPopupOpen(POPUPID, true, pauseGame);   // 정지와 입력 잠금은 UIManager가 처리
-    }
-
-    public void Close()
-    {
-        if (!IsOpen) return;
-        panel.SetActive(false);
-        UIManager.Instance.SetPopupOpen(POPUPID, false, pauseGame);
     }
 
     // ---------- 목록 ----------
@@ -97,8 +65,8 @@ public class TRADEPANEL : MonoBehaviour
             row.name = "ROW" + i;
             row.SetActive(true);
 
-            FillSlot(row.transform.Find("COST"), gearIcon, currencyName, t.costGears);
-            FillSlot(row.transform.Find("RESULT"), t.result.icon, t.result.itemName, t.resultAmount);
+            SLOTUTIL.Fill(row.transform.Find("COST"), gearIcon, currencyName, t.costGears);
+            SLOTUTIL.Fill(row.transform.Find("RESULT"), t.result.icon, t.result.itemName, t.resultAmount);
 
             int index = i;
             row.GetComponent<Button>().onClick.AddListener(() => Select(index));
@@ -146,16 +114,16 @@ public class TRADEPANEL : MonoBehaviour
         TRADEENTRY t = CurrentTrade();
         if (t == null)
         {
-            FillSlot(costSlot, null, "", 0);
-            FillSlot(resultSlot, null, "", 0);
+            SLOTUTIL.Fill(costSlot, null, "", 0);
+            SLOTUTIL.Fill(resultSlot, null, "", 0);
             if (tradeButton != null) tradeButton.interactable = false;
             if (messageText != null) messageText.text = message != "" ? message : "교환할 항목이 없습니다";
             return;
         }
 
         bool afford = gears >= t.costGears;
-        FillSlot(costSlot, gearIcon, currencyName, t.costGears);
-        FillSlot(resultSlot, t.result.icon, t.result.itemName, t.resultAmount);
+        SLOTUTIL.Fill(costSlot, gearIcon, currencyName, t.costGears);
+        SLOTUTIL.Fill(resultSlot, t.result.icon, t.result.itemName, t.resultAmount);
 
         if (tradeButton != null) tradeButton.interactable = afford;
         if (messageText != null)
@@ -174,36 +142,6 @@ public class TRADEPANEL : MonoBehaviour
         }
     }
 
-    // 칸 하나 채우기: 이미지가 있으면 이미지, 없으면 이름 글자. count가 0이면 개수 표시 숨김
-    void FillSlot(Transform slot, Sprite icon, string label, int count)
-    {
-        if (slot == null) return;
-
-        Transform iconTf = slot.Find("ICON");
-        Transform labelTf = slot.Find("LABEL");
-        Transform badgeTf = slot.Find("BADGE");
-
-        if (iconTf != null)
-        {
-            Image img = iconTf.GetComponent<Image>();
-            if (img != null) { img.sprite = icon; img.enabled = icon != null; }
-        }
-
-        if (labelTf != null)
-        {
-            labelTf.gameObject.SetActive(icon == null && !string.IsNullOrEmpty(label));
-            Text t = labelTf.GetComponent<Text>();
-            if (t != null) t.text = label;
-        }
-
-        if (badgeTf != null)
-        {
-            badgeTf.gameObject.SetActive(count > 0);
-            Text t = badgeTf.GetComponentInChildren<Text>();
-            if (t != null && count > 0) t.text = "x" + count;
-        }
-    }
-
     void Clear(Transform parent)
     {
         if (parent == null) return;
@@ -212,14 +150,5 @@ public class TRADEPANEL : MonoBehaviour
             c.gameObject.SetActive(false);
             Destroy(c.gameObject);
         }
-    }
-
-    // ---------- 테스트용 (Play 중 컴포넌트 ⋮ 메뉴) ----------
-    [ContextMenu("TEST 톱니바퀴 +50")]
-    void TestAddGears()
-    {
-        INVENTORY.Data.gears += 50;
-        INVENTORY.Save();
-        if (IsOpen) UpdateView("");
     }
 }
