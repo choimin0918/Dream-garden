@@ -25,6 +25,7 @@ namespace GardenerEditor
     {
         /// <summary>2D 패키지 기본 Square 스프라이트 (Create > 2D > Sprites > Square 가 쓰는 것)</summary>
         private const string DefaultSquareGuid = "311925a002f4447b3a28927169b83ea6";
+        private const float PlatformSurfaceInset = 0.25f;
 
         public static readonly Color SolidColor = new Color(0.35f, 0.62f, 0.32f, 1f);
         public static readonly Color OneWayColor = new Color(0.78f, 0.68f, 0.35f, 1f);
@@ -107,23 +108,21 @@ namespace GardenerEditor
 
         // ------------------------------------------------------------ platforms
 
-        /// <summary>발판의 월드 사각형 (콜라이더 기준, 회전은 무시)</summary>
+        /// <summary>충돌면 오프셋을 제외한 발판의 배치 영역 (회전은 무시)</summary>
         public static Rect GetRect(Transform t)
         {
             Vector3 s = t.lossyScale;
             Vector2 size;
-            Vector2 center;
+            Vector2 center = t.position;
 
             BoxCollider2D box = t.GetComponent<BoxCollider2D>();
             if (box != null)
             {
                 size = new Vector2(Mathf.Abs(s.x * box.size.x), Mathf.Abs(s.y * box.size.y));
-                center = t.TransformPoint(box.offset);
             }
             else
             {
                 size = new Vector2(Mathf.Abs(s.x), Mathf.Abs(s.y));
-                center = t.position;
             }
 
             return new Rect(center.x - size.x * 0.5f, center.y - size.y * 0.5f, size.x, size.y);
@@ -211,6 +210,7 @@ namespace GardenerEditor
 
             BoxCollider2D box = go.AddComponent<BoxCollider2D>();
             box.size = Vector2.one;
+            SetPlatformSurface(box);
 
             if (oneWay)
             {
@@ -244,10 +244,16 @@ namespace GardenerEditor
 
             PolygonCollider2D polygon = go.AddComponent<PolygonCollider2D>();
             polygon.points = new Vector2[] { new Vector2(-0.5f, -0.5f), new Vector2(0.5f, -0.5f), new Vector2(-0.5f, 0.5f) };
+            SetPlatformSurface(polygon);
 
             GameObjectUtility.EnsureUniqueNameForSibling(go);
             EditorSceneManager.MarkSceneDirty(go.scene);
             return go;
+        }
+
+        private static void SetPlatformSurface(Collider2D collider)
+        {
+            collider.offset = collider.transform.InverseTransformVector(Vector3.down * PlatformSurfaceInset);
         }
 
         public static bool EraseAt(GameObject stage, Vector2 p)
@@ -290,6 +296,12 @@ namespace GardenerEditor
                 Vector3 ls = t.localScale;
                 t.localScale = new Vector3(ls.x * snapped.width / r.width, ls.y * snapped.height / r.height, ls.z);
                 t.position += (Vector3)(snapped.center - r.center);
+                Collider2D collider = t.GetComponent<Collider2D>();
+                if (collider != null)
+                {
+                    Undo.RecordObject(collider, "Snap Platform");
+                    SetPlatformSurface(collider);
+                }
                 count++;
             }
 

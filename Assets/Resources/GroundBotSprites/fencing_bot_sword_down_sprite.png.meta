@@ -1,0 +1,260 @@
+fileFormatVersion: 2
+guid: 020a09a7fd7749d98d8716d6363e94ab
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300200
+    second: fencing_bot_sword_down_sprite_0
+  - first:
+      213: 21300202
+    second: fencing_bot_sword_down_sprite_1
+  - first:
+      213: 21300204
+    second: fencing_bot_sword_down_sprite_2
+  - first:
+      213: 21300206
+    second: fencing_bot_sword_down_sprite_3
+  - first:
+      213: 21300208
+    second: fencing_bot_sword_down_sprite_4
+  - first:
+      213: 21300210
+    second: fencing_bot_sword_down_sprite_5
+  - first:
+      213: 21300212
+    second: fencing_bot_sword_down_sprite_6
+  - first:
+      213: 21300214
+    second: fencing_bot_sword_down_sprite_7
+  externalObjects: {}
+  serializedVersion: 12
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  maxTextureSize: 4096
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fencing_bot_sword_down_sprite_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ba46dc60d24441b9036e3c44c6fbffb
+      internalID: 21300200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_down_sprite_1
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bd428617b204b44830422fa5f8c48c3
+      internalID: 21300202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_down_sprite_2
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a08947868574fe0a98a194c09c5df78
+      internalID: 21300204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_down_sprite_3
+      rect:
+        serializedVersion: 2
+        x: 1233
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f3c83de84bc4621ba133da57be417e3
+      internalID: 21300206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_down_sprite_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c36adac7c43844ac8dad4fba540ddaa6
+      internalID: 21300208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_down_sprite_5
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 0
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c20f57caff874f73825883651803bc88
+      internalID: 21300210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_down_sprite_6
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 0
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5df17d7b4e14b46a20e3304ac665d98
+      internalID: 21300212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_down_sprite_7
+      rect:
+        serializedVersion: 2
+        x: 1233
+        y: 0
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a38afb08d1e446e5b1dcce553442354f
+      internalID: 21300214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      fencing_bot_sword_down_sprite_0: 21300200
+      fencing_bot_sword_down_sprite_1: 21300202
+      fencing_bot_sword_down_sprite_2: 21300204
+      fencing_bot_sword_down_sprite_3: 21300206
+      fencing_bot_sword_down_sprite_4: 21300208
+      fencing_bot_sword_down_sprite_5: 21300210
+      fencing_bot_sword_down_sprite_6: 21300212
+      fencing_bot_sword_down_sprite_7: 21300214

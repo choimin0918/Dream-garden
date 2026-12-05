@@ -1,0 +1,182 @@
+fileFormatVersion: 2
+guid: 567466fd8cd342199028993ddfa5f681
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300200
+    second: fencing_bot_sword_up_0
+  - first:
+      213: 21300202
+    second: fencing_bot_sword_up_1
+  - first:
+      213: 21300204
+    second: fencing_bot_sword_up_2
+  - first:
+      213: 21300206
+    second: fencing_bot_sword_up_3
+  - first:
+      213: 21300208
+    second: fencing_bot_sword_up_4
+  externalObjects: {}
+  serializedVersion: 12
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  maxTextureSize: 4096
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fencing_bot_sword_up_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfcbfa545bd54e148e1b30f196705891
+      internalID: 21300200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_up_1
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 608fedeb5dac48ff832f58dd86a8942e
+      internalID: 21300202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_up_2
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3658459ed9de4b1e93213c2a71e7b95f
+      internalID: 21300204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_up_3
+      rect:
+        serializedVersion: 2
+        x: 1233
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1dc0ca1327e45b789895f91d18c485a
+      internalID: 21300206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fencing_bot_sword_up_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.345771}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d65f41c909d4b19b9c48e55ccf6852e
+      internalID: 21300208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      fencing_bot_sword_up_0: 21300200
+      fencing_bot_sword_up_1: 21300202
+      fencing_bot_sword_up_2: 21300204
+      fencing_bot_sword_up_3: 21300206
+      fencing_bot_sword_up_4: 21300208

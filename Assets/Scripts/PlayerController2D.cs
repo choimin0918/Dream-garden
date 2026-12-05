@@ -70,6 +70,9 @@ public class PlayerController2D : MonoBehaviour
     private bool isGrounded;
     private int ledgeDir;
     private readonly Collider2D[] groundHits = new Collider2D[8];
+    private readonly RaycastHit2D[] groundCasts = new RaycastHit2D[8];
+    private readonly ContactPoint2D[] groundContacts = new ContactPoint2D[8];
+    private Vector2 groundNormal = Vector2.up;
 
     private int airJumpsLeft;
     private int airDashesLeft;
@@ -172,7 +175,8 @@ public class PlayerController2D : MonoBehaviour
                 rb.velocity = new Vector2(ledgeDir * ledgeSlipSpeed, rb.velocity.y);
         }
 
-        ApplyBetterGravity();
+        if (groundNormal == Vector2.up || hurtTimer > 0f)
+            ApplyBetterGravity();
     }
 
     private void TickTimers()
@@ -201,6 +205,7 @@ public class PlayerController2D : MonoBehaviour
     {
         bool standing = false;
         ledgeDir = 0;
+        groundNormal = Vector2.up;
 
         if (col != null && rb.velocity.y <= groundCheckMaxUpwardSpeed)
         {
@@ -211,7 +216,7 @@ public class PlayerController2D : MonoBehaviour
             for (int i = 0; i < count; i++)
             {
                 Collider2D other = groundHits[i];
-                if (other == null || other == col || other.isTrigger) continue;
+                if (other == null || other == col || other.isTrigger || other is PolygonCollider2D) continue;
 
                 Bounds ob = other.bounds;
                 if (feetY < ob.max.y - topSurfaceTolerance) continue;
@@ -228,6 +233,9 @@ public class PlayerController2D : MonoBehaviour
             }
         }
 
+        if (col != null && !standing)
+            standing = CheckPolygonGround();
+
         isGrounded = standing;
 
         if (isGrounded)
@@ -235,6 +243,50 @@ public class PlayerController2D : MonoBehaviour
             airJumpsLeft = maxAirJumps;
             airDashesLeft = maxAirDashes;
         }
+    }
+
+    private bool CheckPolygonGround()
+    {
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(groundLayer);
+
+        int contacts = col.GetContacts(filter, groundContacts);
+        for (int i = 0; i < contacts; i++)
+        {
+            ContactPoint2D contact = groundContacts[i];
+            bool playerIsIncoming = contact.collider == col;
+            Collider2D other = playerIsIncoming ? contact.otherCollider : contact.collider;
+            Vector2 normal = playerIsIncoming ? -contact.normal : contact.normal;
+            if (TryPolygonGround(other, normal)) return true;
+        }
+
+        int casts = col.Cast(Vector2.down, filter, groundCasts, groundCheckSize.y);
+        for (int i = 0; i < casts; i++)
+        {
+            RaycastHit2D hit = groundCasts[i];
+            if (hit.distance > 0f && TryPolygonGround(hit.collider, hit.normal)) return true;
+        }
+
+        return false;
+    }
+
+    private bool TryPolygonGround(Collider2D other, Vector2 normal)
+    {
+        if (!(other is PolygonCollider2D) || normal.y < 0.5f ||
+            Vector2.Dot(rb.velocity, normal) > groundCheckMaxUpwardSpeed)
+            return false;
+
+        float centerX = col.bounds.center.x;
+        Bounds bounds = other.bounds;
+        if (fallWhenCenterOffPlatform && (centerX < bounds.min.x || centerX > bounds.max.x))
+        {
+            ledgeDir = centerX < bounds.min.x ? -1 : 1;
+            return false;
+        }
+
+        groundNormal = normal;
+        ledgeDir = 0;
+        return true;
     }
 
     private void HandleJumpTimers()
@@ -277,6 +329,8 @@ public class PlayerController2D : MonoBehaviour
 
     private void DoJump(float force)
     {
+        groundNormal = Vector2.up;
+        isGrounded = false;
         rb.velocity = new Vector2(rb.velocity.x, force);
         Jumped?.Invoke();
     }
@@ -322,9 +376,11 @@ public class PlayerController2D : MonoBehaviour
     private void HandleMovement()
     {
         float targetSpeed = moveInput * moveSpeed * MoveSpeedMultiplier;
-        float speedDifference = targetSpeed - rb.velocity.x;
+        Vector2 tangent = new Vector2(groundNormal.y, -groundNormal.x);
+        float speedDifference = targetSpeed - Vector2.Dot(rb.velocity, tangent);
         float accelRate = Mathf.Abs(targetSpeed) > 0.01f ? acceleration : deceleration;
-        rb.AddForce(Vector2.right * (speedDifference * accelRate));
+        float gravityAlongSurface = Vector2.Dot(Physics2D.gravity, tangent) * rb.gravityScale;
+        rb.AddForce(tangent * (speedDifference * accelRate - gravityAlongSurface * rb.mass));
     }
 
     private void ApplyBetterGravity()

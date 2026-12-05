@@ -1,0 +1,260 @@
+fileFormatVersion: 2
+guid: 3dabfcbfc8224a98a91caae69f32462a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300200
+    second: scout_bot_walk_0
+  - first:
+      213: 21300202
+    second: scout_bot_walk_1
+  - first:
+      213: 21300204
+    second: scout_bot_walk_2
+  - first:
+      213: 21300206
+    second: scout_bot_walk_3
+  - first:
+      213: 21300208
+    second: scout_bot_walk_4
+  - first:
+      213: 21300210
+    second: scout_bot_walk_5
+  - first:
+      213: 21300212
+    second: scout_bot_walk_6
+  - first:
+      213: 21300214
+    second: scout_bot_walk_7
+  externalObjects: {}
+  serializedVersion: 12
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  textureFormat: 1
+  maxTextureSize: 4096
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  maxTextureSize: 4096
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: scout_bot_walk_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.303483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08dc601d9d174b4e8ba2ebd11695b126
+      internalID: 21300200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: scout_bot_walk_1
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.303483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e9a25c9fb154ad78eb54d84d48e6b36
+      internalID: 21300202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: scout_bot_walk_2
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.303483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad1bc4673be34a928811f2ed92891878
+      internalID: 21300204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: scout_bot_walk_3
+      rect:
+        serializedVersion: 2
+        x: 1233
+        y: 402
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.303483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e96bc3634cf447cb7ecbffc06cb3078
+      internalID: 21300206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: scout_bot_walk_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.303483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30470066764f44489c5844794f311243
+      internalID: 21300208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: scout_bot_walk_5
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 0
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.303483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cca4ea286b14afdb6316333ad7d0e3b
+      internalID: 21300210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: scout_bot_walk_6
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 0
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.303483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2268845e74f45d2b2c70ec6e10b30f1
+      internalID: 21300212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: scout_bot_walk_7
+      rect:
+        serializedVersion: 2
+        x: 1233
+        y: 0
+        width: 411
+        height: 402
+      alignment: 9
+      pivot: {x: 0.632603, y: 0.303483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 041993931eba4ef596264e32459e6055
+      internalID: 21300214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      scout_bot_walk_0: 21300200
+      scout_bot_walk_1: 21300202
+      scout_bot_walk_2: 21300204
+      scout_bot_walk_3: 21300206
+      scout_bot_walk_4: 21300208
+      scout_bot_walk_5: 21300210
+      scout_bot_walk_6: 21300212
+      scout_bot_walk_7: 21300214

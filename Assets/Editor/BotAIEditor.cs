@@ -11,7 +11,7 @@ public class BotAIEditor : Editor
         serializedObject.Update();
 
         SerializedProperty typeProp = serializedObject.FindProperty("type");
-        EditorGUILayout.PropertyField(typeProp, new GUIContent("봇 타입 (6종 통합)"));
+        EditorGUILayout.PropertyField(typeProp, new GUIContent("봇 타입"));
 
         BotAI.BotType botType = (BotAI.BotType)typeProp.enumValueIndex;
 
@@ -38,7 +38,13 @@ public class BotAIEditor : Editor
             switch (botType)
             {
                 case BotAI.BotType.Scout:
-                    DrawProps("scoutFrontRange", "scoutBackRange", "meleeDamage", "meleeRange", "meleeVerticalRange", "meleeCooldown", "meleeKnockback");
+                    DrawProps("scoutAggroRadius", "meleeDamage", "meleeCooldown", "meleeKnockback");
+                    break;
+
+                case BotAI.BotType.FencingBot:
+                    DrawProps("fencingAggroRadius", "meleeDamage", "meleeCooldown", "meleeKnockback", "fencingStrikeOffset", "fencingStrikeSize",
+                        "fencingIdleDuration", "fencingWalkDuration", "fencingReadyDuration", "fencingAttackDuration",
+                        "fencingLungeDistance");
                     break;
 
                 case BotAI.BotType.Sniper:

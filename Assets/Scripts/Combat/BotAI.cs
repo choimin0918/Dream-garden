@@ -10,7 +10,7 @@ using UnityEngine;
 ///  - MixerChargeBot: 인식 후 고속 돌진하여 근접/벽 도달 시 회전 다단 히트 공격
 /// </summary>
 [RequireComponent(typeof(Health), typeof(Collider2D))]
-public class BotAI : MonoBehaviour
+public partial class BotAI : MonoBehaviour
 {
     public enum BotType
     {
@@ -19,7 +19,8 @@ public class BotAI : MonoBehaviour
         Drone = 2,
         SprintBot = 3,
         MixerBot = 4,
-        MixerChargeBot = 5
+        MixerChargeBot = 5,
+        FencingBot = 6
     }
 
     public enum DroneState { Free, Recognizing, Aggro }
@@ -48,10 +49,8 @@ public class BotAI : MonoBehaviour
     [Tooltip("플레이어 발견 후 공격 상태로 전환되기까지의 인식 시간(초)")]
     [SerializeField, Min(0f)] private float recognitionDelay = 0.35f;
 
-    [Header("Scout (Melee)")]
+    [Header("Scout / Fencing Damage")]
     [SerializeField, Min(1)] private int meleeDamage = 1;
-    [SerializeField, Min(0.1f)] private float meleeRange = 1.0f;
-    [SerializeField, Min(0.1f)] private float meleeVerticalRange = 1.2f;
     [SerializeField, Min(0.05f)] private float meleeCooldown = 1.0f;
     [SerializeField] private Vector2 meleeKnockback = new Vector2(3f, 1.5f);
 
@@ -197,6 +196,7 @@ public class BotAI : MonoBehaviour
 
     private void Start()
     {
+        InitializeGroundBotSprites();
         if (body != null) body.gravityScale = type == BotType.Drone ? 0f : 3f;
         if (type == BotType.Sniper)
         {
@@ -216,7 +216,8 @@ public class BotAI : MonoBehaviour
         if (spriteRenderer == null) return;
         bool faceRight = direction >= 0;
         bool spriteFacesLeft = (type == BotType.Sniper && sniperSpriteFacesLeft)
-                            || (type == BotType.SprintBot && sprintSpriteFacesLeft);
+                            || (type == BotType.SprintBot && sprintSpriteFacesLeft)
+                            || type == BotType.Scout || type == BotType.FencingBot;
         spriteRenderer.flipX = spriteFacesLeft ? faceRight : !faceRight;
     }
 
@@ -294,6 +295,18 @@ public class BotAI : MonoBehaviour
         if (attackTimer > 0f)
             attackTimer -= Time.deltaTime;
 
+        if (type == BotType.Scout)
+        {
+            UpdateScout();
+            return;
+        }
+
+        if (type == BotType.FencingBot)
+        {
+            UpdateFencing();
+            return;
+        }
+
         if (player == null)
         {
             PatrolGround();
@@ -314,30 +327,23 @@ public class BotAI : MonoBehaviour
             return;
         }
 
-        UpdateScoutOrSniper(delta);
+        UpdateSniperState(delta);
     }
 
     // ------------------------------------------------------------------ Scout & Sniper
 
-    private void UpdateScoutOrSniper(Vector2 delta)
+    private void UpdateSniperState(Vector2 delta)
     {
-        float dx = Mathf.Abs(delta.x);
-        float dy = Mathf.Abs(delta.y);
-
-        bool sees = type == BotType.Scout
-            ? dx <= (delta.x * direction >= 0f ? scoutFrontRange : scoutBackRange) && dy <= verticalDetectionTolerance
-            : dx <= sniperRange && dy <= verticalDetectionTolerance;
-
         if (actionState == ActionState.Patrol)
         {
-            if (sees)
+            if (Mathf.Abs(delta.x) <= sniperRange && Mathf.Abs(delta.y) <= verticalDetectionTolerance)
             {
                 BeginRecognition();
-                if (type == BotType.Sniper && droneAnimation != null) droneAnimation.Play(DroneBotAnimation.State.Scan);
+                if (droneAnimation != null) droneAnimation.Play(DroneBotAnimation.State.Scan);
                 return;
             }
             PatrolGround();
-            if (type == BotType.Sniper && droneAnimation != null) droneAnimation.Play(DroneBotAnimation.State.Walk);
+            if (droneAnimation != null) droneAnimation.Play(DroneBotAnimation.State.Walk);
             return;
         }
 
@@ -352,11 +358,8 @@ public class BotAI : MonoBehaviour
             }
             else
             {
-                if (type == BotType.Sniper)
-                {
-                    UpdateLaser(false);
-                    if (droneAnimation != null) droneAnimation.Play(DroneBotAnimation.State.Scan);
-                }
+                UpdateLaser(false);
+                if (droneAnimation != null) droneAnimation.Play(DroneBotAnimation.State.Scan);
                 return;
             }
         }
@@ -364,24 +367,7 @@ public class BotAI : MonoBehaviour
         direction = delta.x >= 0f ? 1 : -1;
         ApplyFacing();
 
-        if (type == BotType.Scout)
-            UpdateScout(delta);
-        else
-            UpdateSniper(delta);
-    }
-
-    private void UpdateScout(Vector2 delta)
-    {
-        if (Mathf.Abs(delta.x) > meleeRange || Mathf.Abs(delta.y) > meleeVerticalRange)
-            SetHorizontalSpeed(direction * patrolSpeed * chaseSpeedMultiplier);
-        else
-            SetHorizontalSpeed(0f);
-
-        if (Mathf.Abs(delta.x) <= meleeRange && Mathf.Abs(delta.y) <= meleeVerticalRange && attackTimer <= 0f)
-        {
-            attackTimer = meleeCooldown;
-            DamagePlayer(meleeDamage, new Vector2(direction * Mathf.Abs(meleeKnockback.x), meleeKnockback.y));
-        }
+        UpdateSniper(delta);
     }
 
     private void UpdateSniper(Vector2 delta)
@@ -911,19 +897,26 @@ public class BotAI : MonoBehaviour
     private void PatrolGround()
     {
         Vector2 origin = body != null ? body.position : (Vector2)transform.position;
-        int groundMask = GameLayers.GroundMaskValue;
-        bool wall = Physics2D.Raycast(origin + Vector2.up * 0.1f, Vector2.right * direction, wallCheckDistance, groundMask);
-        Vector2 footAhead = origin + Vector2.right * direction * 0.45f + Vector2.down * 0.25f;
-        bool groundAhead = Physics2D.Raycast(footAhead, Vector2.down, groundCheckDistance, groundMask);
-
         bool outOfBounds = usePatrolBounds && patrolMaxX > patrolMinX &&
             ((direction < 0 && origin.x <= patrolMinX) || (direction > 0 && origin.x >= patrolMaxX));
 
-        if (wall || !groundAhead || outOfBounds)
+        if (outOfBounds || !HasGroundPathAhead(direction))
             direction *= -1;
 
         SetHorizontalSpeed(direction * patrolSpeed);
         ApplyFacing();
+    }
+
+    private bool HasGroundPathAhead(int travelDirection, float? wallDistance = null)
+    {
+        Vector2 origin = body != null ? body.position : (Vector2)transform.position;
+        int groundMask = GameLayers.GroundMaskValue;
+        RaycastHit2D wallHit = Physics2D.Raycast(origin + Vector2.up * 0.1f, Vector2.right * travelDirection,
+            wallDistance ?? wallCheckDistance, groundMask);
+        if (wallHit && wallHit.normal.y < 0.5f) return false;
+
+        Vector2 footAhead = origin + Vector2.right * travelDirection * 0.45f + Vector2.up * 0.1f;
+        return Physics2D.Raycast(footAhead, Vector2.down, groundCheckDistance + 0.35f, groundMask);
     }
 
     private void SetHorizontalSpeed(float speed)
@@ -948,11 +941,11 @@ public class BotAI : MonoBehaviour
             transform.position += (Vector3)(velocity * Time.deltaTime);
     }
 
-    private void DamagePlayer(int amount, Vector2 knockback)
+    private bool DamagePlayer(int amount, Vector2 knockback)
     {
-        if (player == null) return;
+        if (player == null) return false;
         Health ph = player.GetComponentInParent<Health>();
-        if (ph == null || ph.Team != Team.Player) return;
+        if (ph == null || ph.Team != Team.Player) return false;
 
         DamageInfo info = new DamageInfo
         {
@@ -962,7 +955,7 @@ public class BotAI : MonoBehaviour
             source = gameObject,
             hitPoint = player.position
         };
-        ph.TakeDamage(info);
+        return ph.TakeDamage(info);
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
@@ -1000,29 +993,40 @@ public class BotAI : MonoBehaviour
 
     private void TryBodyContactAttack(Collider2D other)
     {
-        if (dead || other == null) return;
+        if (dead || other == null || type == BotType.FencingBot) return;
 
         Health target = other.GetComponentInParent<Health>();
         if (target == null || target.Team != Team.Player || target.IsDead) return;
 
         // 모든 적은 플레이어와 몸체가 닿으면 접촉 피해를 준다.
         // 반복 피해 여부는 플레이어 Health의 기존 무적 시간(hitInvulnerableTime)이 처리한다.
-        int sourceDamage = type == BotType.Drone ? droneContactDamage : bodyContactDamage;
+        bool scoutContact = type == BotType.Scout;
+        if (scoutContact && (actionState != ActionState.Active || attackTimer > 0f ||
+            (hitReaction != null && hitReaction.IsStunned))) return;
+
+        int sourceDamage = scoutContact ? meleeDamage : type == BotType.Drone ? droneContactDamage : bodyContactDamage;
+        float contactDirection = target.transform.position.x < transform.position.x ? -1f : 1f;
         DamageInfo info = new DamageInfo
         {
             amount = Mathf.Max(1, sourceDamage),
-            knockback = Vector2.zero,
+            knockback = scoutContact ? new Vector2(contactDirection * Mathf.Abs(meleeKnockback.x), meleeKnockback.y) : Vector2.zero,
             sourceTeam = Team.Enemy,
             source = gameObject,
             hitPoint = other.ClosestPoint(transform.position)
         };
 
         // The player's hit-invulnerability window prevents repeated contact damage.
-        target.TakeDamage(info);
+        if (target.TakeDamage(info) && scoutContact) attackTimer = meleeCooldown;
     }
 
     private void OnDamaged(DamageInfo info)
     {
+        if (type == BotType.Scout || type == BotType.FencingBot)
+        {
+            OnGroundBotDamaged();
+            return;
+        }
+
         if (type == BotType.Sniper)
         {
             actionState = ActionState.Active;
@@ -1086,8 +1090,16 @@ public class BotAI : MonoBehaviour
         switch (type)
         {
             case BotType.Scout:
+                Gizmos.color = Color.yellow;
+                Gizmos.DrawWireSphere(origin, scoutAggroRadius);
+                break;
+
+            case BotType.FencingBot:
+                Gizmos.color = Color.yellow;
+                Gizmos.DrawWireSphere(origin, fencingAggroRadius);
                 Gizmos.color = new Color(1f, 0.25f, 0.2f, 0.85f);
-                Gizmos.DrawWireCube(origin + Vector3.right * dir * (meleeRange * 0.5f), new Vector3(meleeRange, meleeVerticalRange * 2f, 0.05f));
+                Gizmos.DrawWireCube(FencingStrikeCenter(dir, fencingLungeDistance),
+                    fencingStrikeSize + Vector2.right * fencingLungeDistance);
                 break;
 
             case BotType.Sniper:
