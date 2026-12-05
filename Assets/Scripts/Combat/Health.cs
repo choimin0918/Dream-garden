@@ -57,6 +57,25 @@ public class Health : MonoBehaviour
         return true;
     }
 
+    public static bool TryDamagePlayerOnContact(Collider2D hit, GameObject source, int damage, Vector2 knockback)
+    {
+        if (hit == null) return false;
+
+        Health target = hit.GetComponentInParent<Health>();
+        if (target == null || target.Team != Team.Player || target.IsDead || target.IsInvulnerable) return false;
+
+        Vector2 sourcePosition = source.transform.position;
+        float direction = target.transform.position.x < sourcePosition.x ? -1f : 1f;
+        return target.TakeDamage(new DamageInfo
+        {
+            amount = Mathf.Max(1, damage),
+            knockback = new Vector2(direction * Mathf.Abs(knockback.x), knockback.y),
+            sourceTeam = Team.Enemy,
+            source = source,
+            hitPoint = hit.ClosestPoint(sourcePosition)
+        });
+    }
+
     /// <summary>스테이지 내 회복은 기본 불가. 향후 식물/스킬 효과용 API.</summary>
     public void Heal(int amount)
     {

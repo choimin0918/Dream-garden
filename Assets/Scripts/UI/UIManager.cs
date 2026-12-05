@@ -97,6 +97,9 @@ public class UIManager : MonoBehaviour
     {
         HealthUI[] healthUIs = FindObjectsOfType<HealthUI>(true);
         bool showHud = IsHudAllowed(sceneName);
+        if (showHud && healthUIs.Length == 0)
+            new GameObject("HealthUI").AddComponent<HealthUI>().SetHudVisible(true);
+
         for (int i = 0; i < healthUIs.Length; i++)
             healthUIs[i].SetHudVisible(showHud);
 
@@ -136,16 +139,14 @@ public class UIManager : MonoBehaviour
             INVENTORYUI.Instance.Toggle();
     }
 
-    public void ShowStageResult()
+    public bool TryShowStageResult()
     {
         RESULTSCREEN result = FindObjectOfType<RESULTSCREEN>(true);
-        if (result == null)
-        {
-            Debug.LogWarning("[UIManager] 현재 씬에 RESULTSCREEN이 없습니다.");
-            return;
-        }
+        if (result == null) return false;
+
         SetPopupOpen("ResultScreen", true, true);
         result.Show();
+        return true;
     }
 
     public void LoadScene(string sceneName)

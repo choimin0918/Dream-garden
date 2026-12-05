@@ -1,4 +1,7 @@
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 /// <summary>
 /// 입력 창구. 모든 스크립트는 Input을 직접 부르지 말고 여기를 통해서 읽는다.
@@ -36,4 +39,26 @@ public static class GameInput
     public static bool JumpHeld { get { return Input.GetKey(JumpKey); } }
     public static bool DashDown { get { return Input.GetKeyDown(DashKey); } }
     public static bool AttackDown { get { return Input.GetKeyDown(AttackKey); } }
+
+#if ENABLE_INPUT_SYSTEM
+    private static bool Pressed(Key key)
+    {
+        Keyboard keyboard = Keyboard.current;
+        return keyboard != null && keyboard[key].wasPressedThisFrame;
+    }
+
+    public static bool InteractDown => Pressed(Key.E);
+    public static bool CancelDown => Pressed(Key.Escape);
+    public static bool MapLeftDown => Pressed(Key.LeftArrow) || Pressed(Key.A);
+    public static bool MapRightDown => Pressed(Key.RightArrow) || Pressed(Key.D);
+    public static bool ConfirmDown => Pressed(Key.Enter) || Pressed(Key.NumpadEnter) || Pressed(Key.Space);
+    public static bool PrimaryClickDown => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+#else
+    public static bool InteractDown => Input.GetKeyDown(KeyCode.E);
+    public static bool CancelDown => Input.GetKeyDown(KeyCode.Escape);
+    public static bool MapLeftDown => Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A);
+    public static bool MapRightDown => Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D);
+    public static bool ConfirmDown => Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space);
+    public static bool PrimaryClickDown => Input.GetMouseButtonDown(0);
+#endif
 }

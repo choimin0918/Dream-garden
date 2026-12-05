@@ -331,6 +331,9 @@ namespace GardenerEditor
                 marker = go.transform;
             }
 
+            if (markerName == MapNames.Goal && !marker.TryGetComponent<StageGoal>(out _))
+                Undo.AddComponent<StageGoal>(marker.gameObject);
+
             EditorSceneManager.MarkSceneDirty(marker.gameObject.scene);
             return marker;
         }

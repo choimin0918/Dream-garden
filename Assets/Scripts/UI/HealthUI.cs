@@ -35,29 +35,6 @@ public class HealthUI : MonoBehaviour
     private float pulseTimer;
     private int pulseFrom, pulseTo;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void RegisterSceneCallback()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
-    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        HealthUI[] healthUIs = FindObjectsOfType<HealthUI>(true);
-        bool visible = UIManager.Instance != null ? UIManager.Instance.IsHudAllowed(scene.name) : true;
-
-        if (healthUIs.Length == 0)
-        {
-            HealthUI created = new GameObject("HealthUI").AddComponent<HealthUI>();
-            created.SetHudVisible(visible);
-            return;
-        }
-
-        for (int i = 0; i < healthUIs.Length; i++)
-            healthUIs[i].SetHudVisible(visible);
-    }
-
     private void Awake()
     {
         BuildCanvas();

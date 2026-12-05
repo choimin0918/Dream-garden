@@ -39,10 +39,6 @@ public class EnemyDeath : MonoBehaviour
 
     private void OnDied(Health h)
     {
-        // 공격 판정 끄기
-        EnemyAttackBox[] boxes = GetComponentsInChildren<EnemyAttackBox>();
-        for (int i = 0; i < boxes.Length; i++) boxes[i].Cancel();
-
         if (animator != null && !string.IsNullOrEmpty(dieTrigger) && HasParameter(dieTrigger))
             animator.SetTrigger(dieTrigger);
 
