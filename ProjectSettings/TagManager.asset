@@ -39,6 +39,27 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Map 01 Sky
+    uniqueID: 138920101
+    locked: 0
+  - name: Map 02 Distant
+    uniqueID: 138920102
+    locked: 0
+  - name: Map 03 Midground
+    uniqueID: 138920103
+    locked: 0
+  - name: Map 04 Midground Near
+    uniqueID: 138920104
+    locked: 0
+  - name: Map 05 Behind Platforms
+    uniqueID: 138920105
+    locked: 0
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Map 07 Above Platforms
+    uniqueID: 138920107
+    locked: 0
+  - name: Map 08 Near Foreground
+    uniqueID: 138920108
     locked: 0

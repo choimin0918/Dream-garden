@@ -9,11 +9,11 @@ namespace GardenerEditor
     /// 스테이지 제작용 맵 에디터. (Tools > Gardener > Map Editor)
     /// ※ 개발 편의용 에디터 도구이며 게임에는 포함되지 않는다. (Assets/Editor 폴더 = 빌드 제외)
     /// </summary>
-    public class MapEditorWindow : EditorWindow
+    public partial class MapEditorWindow : EditorWindow
     {
-        private enum MapTool { Select, Platform, OneWay, Triangle, Erase, Start, Goal }
+        private enum MapTool { Select, Platform, OneWay, Triangle, Erase, Start, Goal, Prop, PropErase, PropEdit }
 
-        private static readonly string[] ToolLabels = { "선택", "발판", "통과 발판", "직각 삼각형", "지우개", "시작점", "골" };
+        private static readonly string[] ToolLabels = { "선택", "발판", "통과 발판", "직각 삼각형", "발판 지우기", "시작점", "골", "프랍 배치", "프랍 지우기", "프랍 편집" };
         private static readonly float[] GridSizes = { 0.25f, 0.5f, 1f, 2f };
         private static readonly string[] GridLabels = { "0.25", "0.5", "1 (플레이어 크기)", "2" };
 
@@ -66,6 +66,7 @@ namespace GardenerEditor
             SceneView.duringSceneGui += OnSceneGUI;
             Undo.undoRedoPerformed += OnUndoRedo;
             EditorApplication.hierarchyChanged += OnHierarchyChanged;
+            EditorApplication.projectChanged += OnProjectChanged;
         }
 
         private void OnDisable()
@@ -73,6 +74,7 @@ namespace GardenerEditor
             SceneView.duringSceneGui -= OnSceneGUI;
             Undo.undoRedoPerformed -= OnUndoRedo;
             EditorApplication.hierarchyChanged -= OnHierarchyChanged;
+            EditorApplication.projectChanged -= OnProjectChanged;
 
             if (tool != MapTool.Select && Tools.current == Tool.None)
                 Tools.current = Tool.Move;
@@ -154,6 +156,8 @@ namespace GardenerEditor
             {
                 using (new EditorGUI.DisabledScope(Application.isPlaying))
                 {
+                    if (!Application.isPlaying) HandleArtShortcut(Event.current);
+                    DrawArtSection(stage);
                     DrawToolSection(stage);
                 }
                 DrawViewSection();
@@ -172,7 +176,7 @@ namespace GardenerEditor
 
             GameObject current = StageRoot;
             GameObject picked = (GameObject)EditorGUILayout.ObjectField("Stage Root", current, typeof(GameObject), true);
-            if (picked != current) stageRoot = picked;
+            if (picked != current && (picked == null || (picked.scene.IsValid() && picked.scene.isLoaded))) stageRoot = picked;
 
             if (StageRoot == null)
             {
@@ -205,10 +209,11 @@ namespace GardenerEditor
 
             gridIndex = EditorGUILayout.Popup("그리드 크기", gridIndex, GridLabels);
 
-            platformSprite = (Sprite)EditorGUILayout.ObjectField("발판 스프라이트", platformSprite, typeof(Sprite), false);
-            if (platformSprite == null && ResolveSprite(stage) == null)
+            if (tool == MapTool.Platform || tool == MapTool.OneWay)
             {
-                EditorGUILayout.HelpBox("기본 스프라이트를 찾지 못했습니다. 위 칸에 발판용 스프라이트를 지정하세요. (비워두면 발판이 안 보입니다)", MessageType.Warning);
+                platformSprite = (Sprite)EditorGUILayout.ObjectField("발판 스프라이트", platformSprite, typeof(Sprite), false);
+                if (platformSprite == null && ResolveSprite(stage) == null)
+                    EditorGUILayout.HelpBox("발판용 스프라이트를 지정하세요.", MessageType.Warning);
             }
             EditorGUILayout.Space();
         }
@@ -229,6 +234,12 @@ namespace GardenerEditor
                     return "클릭한 칸에 플레이어 시작점을 놓습니다. (스테이지에 1개만 존재, 다시 클릭하면 이동)";
                 case MapTool.Goal:
                     return "클릭한 칸에 골 지점을 놓습니다. (1개만 존재)";
+                case MapTool.Prop:
+                    return "클릭해서 배치하거나 드래그해서 크기를 정합니다. Shift+드래그는 가로·세로를 따로 조절합니다.";
+                case MapTool.PropErase:
+                    return "선택한 레이어의 프랍을 클릭하거나 드래그해 지웁니다. Ctrl+Z로 되돌릴 수 있습니다.";
+                case MapTool.PropEdit:
+                    return "클릭해 프랍을 선택하고 핸들을 드래그해 크기를 조절합니다. Delete로 선택한 프랍을 지웁니다.";
                 default:
                     return "Unity 기본 선택/이동 모드입니다. 위 도구를 고르면 Scene 뷰에서 바로 그릴 수 있습니다.\n(Q/W/E/R 키를 누르면 그리기 도구가 꺼집니다)";
             }
@@ -370,10 +381,10 @@ namespace GardenerEditor
             sv.wantsMouseMove = true;
             Event e = Event.current;
 
-            if (e.type == EventType.MouseMove || e.type == EventType.MouseDrag || e.type == EventType.MouseDown)
+            if (e.type == EventType.Repaint || e.isMouse)
             {
                 Vector2 w;
-                mouseValid = TryGetMouseWorld(sv, e.mousePosition, out w);
+                mouseValid = TryGetMouseWorld(e.mousePosition, out w, PlacementDepth(stage));
                 if (mouseValid) mouseWorld = w;
                 if (e.type == EventType.MouseMove) sv.Repaint();
             }
@@ -381,6 +392,7 @@ namespace GardenerEditor
             if (e.type == EventType.Repaint) DrawOverlays(sv, stage);
 
             if (Application.isPlaying) return;
+            if (HandleArtShortcut(e)) return;
 
             // 삼각형 도구: R = 회전. (Unity 기본 Scale 도구 단축키보다 먼저 가로챈다)
             if (tool == MapTool.Triangle && e.keyCode == KeyCode.R && !e.control && !e.alt && !e.command)
@@ -405,6 +417,7 @@ namespace GardenerEditor
                 Repaint();
             }
 
+            if (tool == MapTool.PropEdit) HandleArtEdit(stage, e);
             if (tool != MapTool.Select) HandleTool(sv, stage, e);
         }
 
@@ -417,11 +430,15 @@ namespace GardenerEditor
 
         private void HandleTool(SceneView sv, GameObject stage, Event e)
         {
+            if (!dragging && IsArtTool &&
+                (IsArtLayerBlocked(MapArtLayers.GetLayer(stage, artLayerIndex)) ||
+                 (tool == MapTool.Prop && ArtBrush == null))) return;
+
             int id = GUIUtility.GetControlID(FocusType.Passive);
             EventType type = e.GetTypeForControl(id);
 
             Vector2 world;
-            bool hasWorld = TryGetMouseWorld(sv, e.mousePosition, out world);
+            bool hasWorld = TryGetMouseWorld(e.mousePosition, out world, PlacementDepth(stage));
 
             switch (type)
             {
@@ -430,21 +447,22 @@ namespace GardenerEditor
                     break;
 
                 case EventType.MouseDown:
-                    if (e.button != 0 || e.alt || !hasWorld) break;
+                    if (e.button != 0 || e.alt || !hasWorld || GUIUtility.hotControl != 0) break;
                     GUIUtility.hotControl = id;
+                    BeginDrag(world, stage, e.mousePosition);
                     e.Use();
-                    BeginDrag(world, stage);
                     break;
 
                 case EventType.MouseDrag:
                     if (GUIUtility.hotControl != id) break;
+                    if (hasWorld) UpdateDrag(world, stage, e);
                     e.Use();
-                    if (hasWorld) UpdateDrag(world, stage);
                     sv.Repaint();
                     break;
 
                 case EventType.MouseUp:
                     if (GUIUtility.hotControl != id || e.button != 0) break;
+                    if (hasWorld && tool == MapTool.Prop) UpdateDrag(world, stage, e);
                     GUIUtility.hotControl = 0;
                     e.Use();
                     EndDrag(stage);
@@ -464,29 +482,43 @@ namespace GardenerEditor
             }
         }
 
-        private void BeginDrag(Vector2 world, GameObject stage)
+        private void BeginDrag(Vector2 world, GameObject stage, Vector2 mousePosition)
         {
             dragging = true;
             dragStart = world;
             dragCurrent = world;
+            if (tool == MapTool.Prop)
+            {
+                artResizing = false;
+                artDragMouseStart = mousePosition;
+            }
 
-            if (tool == MapTool.Erase)
+            if (tool == MapTool.Erase || tool == MapTool.PropErase)
             {
                 Undo.IncrementCurrentGroup();
                 eraseUndoGroup = Undo.GetCurrentGroup();
-                MapEditorUtil.EraseAt(stage, world);
+                if (tool == MapTool.Erase) MapEditorUtil.EraseAt(stage, world);
+                else EraseArtAt(stage, world);
             }
         }
 
-        private void UpdateDrag(Vector2 world, GameObject stage)
+        private void UpdateDrag(Vector2 world, GameObject stage, Event e)
         {
             dragCurrent = world;
             if (tool == MapTool.Erase) MapEditorUtil.EraseAt(stage, world);
+            else if (tool == MapTool.PropErase) EraseArtAt(stage, world);
+            else if (tool == MapTool.Prop && ArtBrush != null &&
+                (e.mousePosition - artDragMouseStart).sqrMagnitude >= 16f)
+            {
+                artResizing = true;
+                artDragScale = DragPropScale(world - ArtPosition(dragStart), ArtBrush.bounds.size, BrushScale, e.shift);
+            }
         }
 
         private void EndDrag(GameObject stage)
         {
             if (!dragging) return;
+            Vector2 stampScale = PlacementScale;
             dragging = false;
 
             float g = Grid;
@@ -509,11 +541,21 @@ namespace GardenerEditor
                 }
 
                 case MapTool.Erase:
+                case MapTool.PropErase:
                 {
-                    Undo.SetCurrentGroupName("Erase Platforms");
+                    Undo.SetCurrentGroupName(tool == MapTool.Erase ? "Erase Platforms" : "Erase Map Props");
                     Undo.CollapseUndoOperations(eraseUndoGroup);
                     break;
                 }
+
+                case MapTool.Prop:
+                    MapArtLayers.Place(stage, artLayerIndex, ArtBrush, ArtPosition(dragStart), stampScale, artFlip);
+                    break;
+
+                case MapTool.PropEdit:
+                    SpriteRenderer prop = MapArtLayers.FindProp(MapArtLayers.GetLayer(stage, artLayerIndex), dragCurrent);
+                    Selection.activeObject = prop != null ? prop.gameObject : null;
+                    break;
 
                 case MapTool.Start:
                 {
@@ -541,33 +583,34 @@ namespace GardenerEditor
 
             float g = Grid;
 
-            if (showGrid) DrawGrid(sv, g);
+            if (showGrid) DrawGrid(sv, g, PlacementDepth(stage));
             if (showStageBounds) DrawStageBounds(stage);
             if (showCameraFrame) DrawCameraFrame(stage);
-            DrawToolPreview(stage, g);
+            if (!sv.in2DMode && showArtPlanes) DrawArtPlanes(sv, stage);
+            DrawToolPreview(stage, g, sv.in2DMode);
             if (showJumpGuide && mouseValid) DrawJumpGuide(g);
 
             Handles.zTest = prevZ;
         }
 
-        private static void DrawRect(Rect r, Color face, Color outline)
+        private static void DrawRect(Rect r, Color face, Color outline, float depth = 0f)
         {
             Vector3[] v = new Vector3[]
             {
-                new Vector3(r.xMin, r.yMin, 0f),
-                new Vector3(r.xMin, r.yMax, 0f),
-                new Vector3(r.xMax, r.yMax, 0f),
-                new Vector3(r.xMax, r.yMin, 0f)
+                new Vector3(r.xMin, r.yMin, depth),
+                new Vector3(r.xMin, r.yMax, depth),
+                new Vector3(r.xMax, r.yMax, depth),
+                new Vector3(r.xMax, r.yMin, depth)
             };
             Handles.DrawSolidRectangleWithOutline(v, face, outline);
         }
 
-        private static void DrawGrid(SceneView sv, float g)
+        private static void DrawGrid(SceneView sv, float g, float depth)
         {
             Vector2 a;
             Vector2 b;
-            if (!TryGetMouseWorld(sv, Vector2.zero, out a)) return;
-            if (!TryGetMouseWorld(sv, new Vector2(sv.position.width, sv.position.height), out b)) return;
+            if (!TryGetMouseWorld(Vector2.zero, out a, depth)) return;
+            if (!TryGetMouseWorld(new Vector2(sv.position.width, sv.position.height), out b, depth)) return;
 
             float minX = Mathf.Min(a.x, b.x);
             float maxX = Mathf.Max(a.x, b.x);
@@ -590,7 +633,7 @@ namespace GardenerEditor
             for (int i = 0; i <= nx; i++)
             {
                 float x = startX + i * step;
-                Handles.DrawLine(new Vector3(x, minY, 0f), new Vector3(x, maxY, 0f));
+                Handles.DrawLine(new Vector3(x, minY, depth), new Vector3(x, maxY, depth));
             }
 
             float startY = Mathf.Floor(minY / step) * step;
@@ -598,13 +641,13 @@ namespace GardenerEditor
             for (int i = 0; i <= ny; i++)
             {
                 float y = startY + i * step;
-                Handles.DrawLine(new Vector3(minX, y, 0f), new Vector3(maxX, y, 0f));
+                Handles.DrawLine(new Vector3(minX, y, depth), new Vector3(maxX, y, depth));
             }
 
             // 원점 축
             Handles.color = new Color(1f, 1f, 1f, 0.25f);
-            Handles.DrawLine(new Vector3(0f, minY, 0f), new Vector3(0f, maxY, 0f));
-            Handles.DrawLine(new Vector3(minX, 0f, 0f), new Vector3(maxX, 0f, 0f));
+            Handles.DrawLine(new Vector3(0f, minY, depth), new Vector3(0f, maxY, depth));
+            Handles.DrawLine(new Vector3(minX, 0f, depth), new Vector3(maxX, 0f, depth));
         }
 
         private static void DrawStageBounds(GameObject stage)
@@ -623,7 +666,7 @@ namespace GardenerEditor
             if (start == null) return;
 
             Camera cam = Camera.main;
-            float halfH = cam != null && cam.orthographic ? cam.orthographicSize : 5f;
+            float halfH = CameraHalfHeight(cam, start.position);
             float halfW = halfH * Mathf.Max(0.1f, aspect);
 
             Vector3 c = start.position;
@@ -639,12 +682,18 @@ namespace GardenerEditor
             Handles.DrawDottedLine(p3, p0, 4f);
         }
 
-        private void DrawToolPreview(GameObject stage, float g)
+        private void DrawToolPreview(GameObject stage, float g, bool in2DMode)
         {
             if (tool == MapTool.Select || !mouseValid || Application.isPlaying) return;
 
             switch (tool)
             {
+                case MapTool.Prop:
+                case MapTool.PropErase:
+                case MapTool.PropEdit:
+                    DrawArtPreview(stage, in2DMode);
+                    break;
+
                 case MapTool.Platform:
                 case MapTool.OneWay:
                 {
@@ -735,22 +784,17 @@ namespace GardenerEditor
 
         // ================================================================ helpers
 
-        private static bool TryGetMouseWorld(SceneView sv, Vector2 guiPos, out Vector2 world)
+        private static bool TryGetMouseWorld(Vector2 guiPos, out Vector2 world, float depth)
         {
-            Ray ray = HandleUtility.GUIPointToWorldRay(guiPos);
-            Plane plane = new Plane(Vector3.forward, Vector3.zero);
+            return TryIntersectLayer(HandleUtility.GUIPointToWorldRay(guiPos), depth, out world);
+        }
 
-            float dist;
-            if (plane.Raycast(ray, out dist))
+        internal static bool TryIntersectLayer(Ray ray, float depth, out Vector2 world)
+        {
+            Plane plane = new Plane(Vector3.forward, new Vector3(0f, 0f, depth));
+            if (plane.Raycast(ray, out float distance))
             {
-                Vector3 p = ray.GetPoint(dist);
-                world = new Vector2(p.x, p.y);
-                return true;
-            }
-
-            if (sv != null && sv.orthographic)
-            {
-                world = new Vector2(ray.origin.x, ray.origin.y);
+                world = ray.GetPoint(distance);
                 return true;
             }
 
