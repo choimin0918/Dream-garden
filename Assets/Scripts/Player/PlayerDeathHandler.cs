@@ -42,7 +42,7 @@ public class PlayerDeathHandler : MonoBehaviour
 
     private void Update()
     {
-        if (PromptVisible && Input.GetKeyDown(KeyCode.R)) Restart();
+        if (PromptVisible && !UIManager.Instance.IsPaused && Input.GetKeyDown(KeyCode.R)) Restart();
     }
 
     private void Restart()

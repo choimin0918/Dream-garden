@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class GAMETITLE : MonoBehaviour
 {
@@ -9,7 +8,7 @@ public class GAMETITLE : MonoBehaviour
 public Button continueButton2;
     public void OnNewGame()
     {
-        SceneManager.LoadScene("tutorial");
+        UIManager.Instance.LoadScene("GARDEN");
     }
 
     public void OnContinue()

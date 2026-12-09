@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class EQUIPCONTROLLER : MonoBehaviour
 {
@@ -18,7 +17,7 @@ public class EQUIPCONTROLLER : MonoBehaviour
     public Button listItemPrefab;
 
     [Header("이동할 씬")]
-    public string nextSceneName = "SampleScene";
+    public string nextSceneName = "tutorial";
 
     ITEMSLOT currentSlot;
 
@@ -32,8 +31,8 @@ public class EQUIPCONTROLLER : MonoBehaviour
 
     public void OpenEquipPanel()
     {
-        System.Array.Clear(GAMEDATA.Plants, 0, GAMEDATA.Plants.Length);
-        GAMEDATA.Animal = null;
+        if (UIManager.Instance.IsPaused || IsOpen) return;
+        ClearEquipment();
         foreach (var s in plantSlots) s.SetItem(null);
         animalSlot.SetItem(null);
         equipPanel.SetActive(true);
@@ -82,6 +81,20 @@ public class EQUIPCONTROLLER : MonoBehaviour
 
     public void OnStart()
     {
-        SceneManager.LoadScene(nextSceneName);
+        if (!UIManager.Instance.IsPaused)
+            UIManager.Instance.LoadScene(nextSceneName);
+    }
+
+    public void StartWithoutEquipment()
+    {
+        if (UIManager.Instance.IsPaused || IsOpen) return;
+        ClearEquipment();
+        OnStart();
+    }
+
+    private static void ClearEquipment()
+    {
+        System.Array.Clear(GAMEDATA.Plants, 0, GAMEDATA.Plants.Length);
+        GAMEDATA.Animal = null;
     }
 }

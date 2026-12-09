@@ -59,7 +59,7 @@ public class PLAYERINTERACTOR : MonoBehaviour
     void Update()
     {
         // 소지품이 열려 있으면 상호작용 중지
-        if (INVENTORYUI.Instance != null && INVENTORYUI.Instance.IsOpen)
+        if (UIManager.Instance.IsAnyPopupOpen)
         {
             SetCurrent(null);
             return;

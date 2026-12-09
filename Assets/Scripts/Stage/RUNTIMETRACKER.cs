@@ -12,11 +12,17 @@ public static class RUNTRACKER
 
     public static void StartRun()
     {
+        DiscardRun();
+        startTime = Time.time;
+        running = true;
+    }
+
+    public static void DiscardRun()
+    {
         PlayTime = 0f;
         Gears = 0;
         Items.Clear();
-        startTime = Time.time;
-        running = true;
+        running = false;
     }
 
     public static void AddGear(int amount = 1) { Gears += amount; }

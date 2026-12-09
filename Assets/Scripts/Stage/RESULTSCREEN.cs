@@ -1,35 +1,35 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class RESULTSCREEN : MonoBehaviour
 {
-    [Header("ÆĞ³Î")]
+    [Header("íŒ¨ë„")]
     public GameObject panel;
 
-    [Header("ÅØ½ºÆ®")]
+    [Header("í…ìŠ¤íŠ¸")]
     public Text playTimeText;
     public Text gearText;
     public Text itemText;
-    public Text plantText;    
-    public Text animalText;   
+    public Text plantText;
+    public Text animalText;
 
-    [Header("¾ÆÀÌÄÜ (¼±ÅÃ, ºñ¿öµµ µÊ)")]
-    public Image[] plantIcons;  // 3°³
-    public Image animalIcon;    // 1°³
+    [Header("ì•„ì´ì½˜ (ì„ íƒ, ë¹„ì›Œë„ ë¨)")]
+    public Image[] plantIcons;  // 3ê°œ
+    public Image animalIcon;    // 1ê°œ
 
-    [Header("È®ÀÎ ¹öÆ°")]
+    [Header("í™•ì¸ ë²„íŠ¼")]
     public Button confirmButton;
 
-    [Header("ÀÌµ¿ÇÒ ¾À")]
+    [Header("ì´ë™í•  ì”¬")]
     public string gardenSceneName = "GARDEN";
 
-    [Header("ÇØ±İ ÆÇÁ¤")]
+    [Header("í•´ê¸ˆ íŒì •")]
     public ITEMDATABASE database;
-    bool shown;
+    [SerializeField, Min(0)] private int clearGearReward;
+    private bool shown;
 
-    bool applied;
+    private bool applied;
 
     void Start()
     {
@@ -37,21 +37,21 @@ public class RESULTSCREEN : MonoBehaviour
         panel.SetActive(false);
 
         if (confirmButton != null)
-            confirmButton.onClick.AddListener(OnConfirm);  
+            confirmButton.onClick.AddListener(OnConfirm);
     }
 
-    // Å¬¸®¾î ½Ã È£Ãâ
+    // í´ë¦¬ì–´ ì‹œ í˜¸ì¶œ
     public void Show()
     {
-        if (shown) return;            // Áßº¹ È£Ãâ ¹æÁö
+        if (shown) return;            // ì¤‘ë³µ í˜¸ì¶œ ë°©ì§€
         shown = true;
 
         RUNTRACKER.EndRun();
         List<ITEMDATA> unlocked = INVENTORY.RegisterClear(database);
 
-        playTimeText.text = "ÇÃ·¹ÀÌ Å¸ÀÓ  " + RUNTRACKER.FormatTime();
-        gearText.text = "È¹µæÇÑ Åé´Ï¹ÙÄû  " + RUNTRACKER.Gears;
-        itemText.text = "È¹µæÇÑ ¾ÆÀÌÅÛ\n" + BuildItemList() + BuildUnlockList(unlocked);
+        playTimeText.text = "í”Œë ˆì´ íƒ€ì„  " + RUNTRACKER.FormatTime();
+        gearText.text = "íšë“í•œ í†±ë‹ˆë°”í€´  " + (RUNTRACKER.Gears + clearGearReward);
+        itemText.text = "íšë“í•œ ì•„ì´í…œ\n" + BuildItemList() + BuildUnlockList(unlocked);
 
         ShowAbilities();
         panel.SetActive(true);
@@ -60,13 +60,13 @@ public class RESULTSCREEN : MonoBehaviour
     string BuildUnlockList(List<ITEMDATA> unlocked)
     {
         if (unlocked == null || unlocked.Count == 0) return "";
-        string r = "\n»õ·Î ÇØ±İ\n";
+        string r = "\nìƒˆë¡œ í•´ê¸ˆ\n";
         foreach (ITEMDATA it in unlocked) r += it.itemName + "\n";
         return r;
     }
     void ShowAbilities()
     {
-        // ½Ä¹° 3°³
+        // ì‹ë¬¼ 3ê°œ
         string plants = "";
         for (int i = 0; i < GAMEDATA.Plants.Length; i++)
         {
@@ -74,11 +74,11 @@ public class RESULTSCREEN : MonoBehaviour
             if (p != null) plants += p.itemName + "  ";
             SetIcon(plantIcons, i, p);
         }
-        plantText.text = "»ç¿ëÇÑ ½Ä¹° ´É·Â  " + (plants == "" ? "¾øÀ½" : plants);
+        plantText.text = "ì‚¬ìš©í•œ ì‹ë¬¼ ëŠ¥ë ¥  " + (plants == "" ? "ì—†ìŒ" : plants);
 
-        // µ¿¹° 1°³
+        // ë™ë¬¼ 1ê°œ
         ITEMDATA a = GAMEDATA.Animal;
-        animalText.text = "»ç¿ëÇÑ µ¿¹° ´É·Â  " + (a != null ? a.itemName : "¾øÀ½");
+        animalText.text = "ì‚¬ìš©í•œ ë™ë¬¼ ëŠ¥ë ¥  " + (a != null ? a.itemName : "ì—†ìŒ");
         if (animalIcon != null)
         {
             animalIcon.enabled = a != null && a.icon != null;
@@ -95,7 +95,7 @@ public class RESULTSCREEN : MonoBehaviour
 
     string BuildItemList()
     {
-        if (RUNTRACKER.Items.Count == 0) return "¾øÀ½";
+        if (RUNTRACKER.Items.Count == 0) return "ì—†ìŒ";
 
         var counts = new Dictionary<string, int>();
         foreach (ITEMDATA it in RUNTRACKER.Items)
@@ -110,13 +110,19 @@ public class RESULTSCREEN : MonoBehaviour
         return result;
     }
 
+    private void Update()
+    {
+        if (shown && GameInput.ConfirmDown) OnConfirm();
+    }
+
     public void OnConfirm()
     {
-        if (applied) return;       // Áßº¹ Å¬¸¯ ¹æÁö
+        if (!shown || applied) return;       // ì¤‘ë³µ í´ë¦­ ë°©ì§€
         applied = true;
 
-        INVENTORY.ApplyRun();      // Åé´Ï¹ÙÄû/¾ÆÀÌÅÛÀ» ¼ÒÁöÇ°¿¡ ÀúÀå
-        Time.timeScale = 1f;       // Å¬¸®¾î ¶§ ¸ØÃá ½Ã°£ º¹±¸
-        SceneManager.LoadScene(gardenSceneName);
+        RUNTRACKER.AddGear(clearGearReward);
+        INVENTORY.ApplyRun();
+        RUNTRACKER.DiscardRun();
+        UIManager.Instance.LoadScene(gardenSceneName);
     }
 }

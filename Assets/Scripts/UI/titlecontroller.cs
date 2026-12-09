@@ -1,11 +1,10 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class TitleController : MonoBehaviour
 {
     public void OnStartButton()
     {
-        SceneManager.LoadScene("GAMETITLE");
+        UIManager.Instance.LoadScene("GARDEN");
     }
 
     public void OnQuitButton()

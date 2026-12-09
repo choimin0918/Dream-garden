@@ -38,6 +38,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] private bool lockPlayerInputWhenPopupOpen = true;
 
     private readonly HashSet<string> openPopups = new HashSet<string>();
+    private readonly HashSet<string> pausingPopups = new HashSet<string>();
+    private GamePauseMenu pauseMenu;
     private bool isPaused;
 
     public bool IsPaused => isPaused;
@@ -64,6 +66,9 @@ public class UIManager : MonoBehaviour
         }
         instance = this;
         DontDestroyOnLoad(gameObject);
+        GameObject menuPrefab = Resources.Load<GameObject>("GamePauseMenu");
+        if (menuPrefab != null)
+            pauseMenu = Instantiate(menuPrefab, transform).GetComponent<GamePauseMenu>();
     }
 
     private void OnEnable()
@@ -79,7 +84,9 @@ public class UIManager : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         openPopups.Clear();
+        pausingPopups.Clear();
         SetPaused(false);
+        if (pauseMenu != null) pauseMenu.ResetForScene(scene.name);
         ApplySceneUIRules(scene.name);
     }
 
@@ -116,8 +123,11 @@ public class UIManager : MonoBehaviour
         else
             openPopups.Remove(popupId);
 
-        if (pauseGame)
-            SetPaused(isOpen);
+        if (isOpen && pauseGame) pausingPopups.Add(popupId);
+        else pausingPopups.Remove(popupId);
+
+        if (isPaused != (pausingPopups.Count > 0))
+            SetPaused(pausingPopups.Count > 0);
 
         if (lockPlayerInputWhenPopupOpen)
         {
@@ -152,6 +162,7 @@ public class UIManager : MonoBehaviour
     public void LoadScene(string sceneName)
     {
         openPopups.Clear();
+        pausingPopups.Clear();
         SetPaused(false);
         SceneManager.LoadScene(sceneName);
     }
