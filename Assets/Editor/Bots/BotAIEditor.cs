@@ -13,7 +13,7 @@ public class BotAIEditor : Editor
         SerializedProperty typeProp = serializedObject.FindProperty("type");
         EditorGUILayout.PropertyField(typeProp, new GUIContent("봇 타입"));
 
-        BotAI.BotType botType = (BotAI.BotType)typeProp.enumValueIndex;
+        BotAI.BotType botType = (BotAI.BotType)typeProp.intValue;
 
         EditorGUILayout.Space(4);
         DrawProps("player", "maxHealth", "gearReward", "alertColor");
@@ -59,16 +59,6 @@ public class BotAIEditor : Editor
                         "sprintWallStopDistance", "sprintPassDistance", "sprintStopDuration",
                         "sprintContactDamage", "sprintContactRange", "sprintContactVerticalRange",
                         "sprintSpriteFacesLeft");
-                    break;
-
-                case BotAI.BotType.MixerBot:
-                case BotAI.BotType.MixerChargeBot:
-                    DrawProps(
-                        "scoutFrontRange", "scoutBackRange", "chargeSpeedMultiplier", "recoverySeconds",
-                        "mixerAttackRange", "mixerAttackVerticalRange", "mixerAttackDamage",
-                        "spinHitCount", "spinHitInterval", "spinDuration", "mixerAttackCooldown",
-                        "mixerKnockback", "showMixerAttackVisual"
-                    );
                     break;
             }
         }

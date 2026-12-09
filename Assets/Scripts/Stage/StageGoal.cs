@@ -9,6 +9,9 @@ public class StageGoal : MonoBehaviour
 {
     [SerializeField] private Vector2 goalSize = new Vector2(1f, 1f);
     [SerializeField] private KeyCode quickRestartKey = KeyCode.R;
+    [SerializeField] private EnemyClearObjective enemyObjective;
+    [SerializeField] private string continueScene;
+    [SerializeField] private string clearTitle = "STAGE CLEAR";
 
     private PlayerController2D player;
     private Collider2D playerCol;
@@ -58,12 +61,21 @@ public class StageGoal : MonoBehaviour
         Clear();
     }
 
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if (enemyObjective != null && enemyObjective.IsComplete)
+            OnTriggerEnter2D(other);
+    }
+
     private void Update()
     {
         if (cleared)
         {
-            if (!hasResultScreen && Input.GetKeyDown(quickRestartKey))
-                UIManager.Instance.LoadScene(SceneManager.GetActiveScene().name);
+            if (!hasResultScreen)
+            {
+                if (Input.GetKeyDown(quickRestartKey)) UIManager.Instance.LoadScene(gameObject.scene.name);
+                else if (!string.IsNullOrEmpty(continueScene) && GameInput.ConfirmDown) Continue();
+            }
             return;
         }
 
@@ -76,12 +88,19 @@ public class StageGoal : MonoBehaviour
 
     private void Clear()
     {
+        if (cleared || (enemyObjective != null && !enemyObjective.IsComplete)) return;
+
         cleared = true;
         if (player != null) player.SetInputLocked(true);
         GameManager.Instance.Progress.MarkCleared(gameObject.scene.name);
         Cleared?.Invoke();
 
         hasResultScreen = UIManager.Instance.TryShowStageResult();
+    }
+
+    private void Continue()
+    {
+        UIManager.Instance.LoadScene(continueScene);
     }
 
     private void OnGUI()
@@ -95,10 +114,14 @@ public class StageGoal : MonoBehaviour
             fontStyle = FontStyle.Bold
         };
         big.normal.textColor = Color.white;
-        GUI.Label(new Rect(0, Screen.height * 0.35f, Screen.width, 80), "STAGE CLEAR", big);
+        GUI.Label(new Rect(0, Screen.height * 0.35f, Screen.width, 80), clearTitle, big);
 
         big.fontSize = 22;
-        GUI.Label(new Rect(0, Screen.height * 0.35f + 80, Screen.width, 40), quickRestartKey + " : 다시 시작", big);
+        float promptY = Screen.height * 0.35f + 80f;
+        GUI.Label(new Rect(0, promptY, Screen.width, 40), quickRestartKey + " : 다시 시작", big);
+        if (!string.IsNullOrEmpty(continueScene) &&
+            GUI.Button(new Rect(Screen.width * 0.5f - 90f, promptY + 48f, 180f, 42f), "정원으로 (Enter)"))
+            Continue();
     }
 
     private void OnDrawGizmos()

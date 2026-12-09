@@ -2,13 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 6종의 적 봇 AI 통합 컨트롤러.
+/// 5종의 적 봇 AI 통합 컨트롤러.
 ///  - Scout         : 정찰 및 근접 추적/근접 공격
 ///  - Sniper        : 거리 유지 및 조준 레이저 사격
 ///  - Drone         : 공중 자유 순찰, 스캔 인식, 고속 돌진/접촉 공격
 ///  - SprintBot     : 탐색(walk) → 인식(scan) → 돌진(run) → 벽 근처/플레이어를 지나치면 정지(stop)
-///  - MixerBot      : 인식 후 접근하여 회전 다단 히트 공격
-///  - MixerChargeBot: 인식 후 고속 돌진하여 근접/벽 도달 시 회전 다단 히트 공격
+///  - FencingBot    : 접근 후 칼을 내밀며 돌진
 /// </summary>
 [RequireComponent(typeof(Health), typeof(Collider2D))]
 public partial class BotAI : MonoBehaviour
@@ -19,13 +18,11 @@ public partial class BotAI : MonoBehaviour
         Sniper = 1,
         Drone = 2,
         SprintBot = 3,
-        MixerBot = 4,
-        MixerChargeBot = 5,
-        FencingBot = 6
+        FencingBot = 6 // Serialized prefab value.
     }
 
     public enum DroneState { Free, Recognizing, Aggro }
-    private enum ActionState { Patrol, Recognizing, Active, Spin, Recovery }
+    private enum ActionState { Patrol, Recognizing, Active, Recovery }
 
     [Header("Bot Identity")]
     public BotType type = BotType.Scout;
@@ -82,20 +79,8 @@ public partial class BotAI : MonoBehaviour
     [SerializeField, Min(0f)] private float droneHitStunDuration = 0.35f;
     [SerializeField, Min(0f)] private float droneHitKnockbackScale = 0f;
 
-    [Header("Charge & Mixer Bots")]
-    [SerializeField, Min(1f)] private float chargeSpeedMultiplier = 4f;
-    [SerializeField, Min(0f)] private float recoverySeconds = 2.5f;
-    [SerializeField, Min(0.1f)] private float mixerAttackRange = 1.5f;
-    [SerializeField, Min(0.1f)] private float mixerAttackVerticalRange = 1.8f;
-    [SerializeField, Min(1)] private int mixerAttackDamage = 1;
-    [SerializeField, Min(1)] private int spinHitCount = 2;
-    [SerializeField, Min(0.01f)] private float spinHitInterval = 0.12f;
-    [SerializeField, Min(0.05f)] private float spinDuration = 0.55f;
-    [SerializeField, Min(0f)] private float mixerAttackCooldown = 2.5f;
-    [SerializeField] private Vector2 mixerKnockback = new Vector2(5f, 2.5f);
-    [SerializeField] private bool showMixerAttackVisual = true;
-
     [Header("Sprint Bot")]
+    [SerializeField, Min(1f)] private float chargeSpeedMultiplier = 4f;
     [Tooltip("돌진 중 벽까지 이 거리 안으로 들어오면 달리기를 멈춘다")]
     [SerializeField, Min(0.1f)] private float sprintWallStopDistance = 1.6f;
     [Tooltip("돌진 방향 기준으로 플레이어가 이 거리 이상 뒤로 지나가면 달리기를 멈춘다")]
@@ -125,8 +110,6 @@ public partial class BotAI : MonoBehaviour
     private float nextPlayerSearchTime;
     private readonly List<RaycastHit2D> laserHits = new List<RaycastHit2D>(8);
     private LineRenderer laser;
-    private Transform attackVisualTransform;
-    private SpriteRenderer attackVisualRenderer;
 
     private Vector2 spawnPosition;
     private Vector2 droneKnockbackVelocity;
@@ -141,13 +124,9 @@ public partial class BotAI : MonoBehaviour
     private float sniperAttackTimer;
     private bool sniperStandAfterShot;
     private float droneHitStunTimer;
-    private float spinHitTimer;
-    private int spinHitsLeft;
 
     public DroneState CurrentDroneState => droneState;
     public bool IsDroneStunned => droneHitStunTimer > 0f || (hitReaction != null && hitReaction.IsStunned);
-    public bool IsChargeOrMixerType =>
-        type == BotType.MixerBot || type == BotType.MixerChargeBot;
     public bool IsSprintType => type == BotType.SprintBot;
 
     private void Awake()
@@ -193,7 +172,6 @@ public partial class BotAI : MonoBehaviour
 
         ResolvePlayer();
         EnsureLaser();
-        EnsureMixerAttackVisual();
     }
 
     private void Start()
@@ -209,7 +187,7 @@ public partial class BotAI : MonoBehaviour
         health.Configure(Team.Enemy, resolvedMaxHp, 0f);
         health.Died += OnDied;
         health.Damaged += OnDamaged;
-        GoldCounter.EnsureInstance();
+        if (gearReward > 0) GoldCounter.EnsureInstance();
     }
 
     /// <summary>direction(1=오른쪽, -1=왼쪽)에 맞춰 스프라이트를 뒤집는다. 스나이퍼는 원본이 왼쪽을 보므로 반대로 처리.</summary>
@@ -258,26 +236,9 @@ public partial class BotAI : MonoBehaviour
         laser.sortingOrder = 6;
     }
 
-    private void EnsureMixerAttackVisual()
-    {
-        if (!showMixerAttackVisual) return;
-        if (type != BotType.MixerBot && type != BotType.MixerChargeBot) return;
-        if (attackVisualTransform != null) return;
-
-        GameObject visual = new GameObject("MixerAttackRangeVisual");
-        attackVisualTransform = visual.transform;
-        attackVisualTransform.SetParent(transform, false);
-        attackVisualRenderer = visual.AddComponent<SpriteRenderer>();
-        attackVisualRenderer.sprite = RuntimeSprites.White;
-        attackVisualRenderer.color = new Color(1f, 1f, 1f, 0.35f);
-        attackVisualRenderer.sortingOrder = 5;
-        attackVisualRenderer.enabled = false;
-    }
-
     private void Update()
     {
         EnsureLaser();
-        EnsureMixerAttackVisual();
 
         if (dead) return;
         if (player == null && Time.unscaledTime >= nextPlayerSearchTime) ResolvePlayer();
@@ -320,12 +281,6 @@ public partial class BotAI : MonoBehaviour
         if (type == BotType.SprintBot)
         {
             UpdateSprint(delta);
-            return;
-        }
-
-        if (IsChargeOrMixerType)
-        {
-            UpdateChargeOrMixer(delta);
             return;
         }
 
@@ -603,147 +558,6 @@ public partial class BotAI : MonoBehaviour
         }
     }
 
-    // ------------------------------------------------------------------ Charge & Mixer Bots
-
-    private void UpdateChargeOrMixer(Vector2 delta)
-    {
-        if (actionState != ActionState.Patrol)
-        {
-            direction = delta.x >= 0f ? 1 : -1;
-            if (spriteRenderer != null) spriteRenderer.flipX = direction < 0;
-        }
-
-        if (actionState == ActionState.Patrol && CanSeePlayerForChargeMixer(delta))
-        {
-            BeginRecognition();
-            SetHorizontalSpeed(0f);
-            return;
-        }
-
-        switch (actionState)
-        {
-            case ActionState.Patrol:
-                PatrolGround();
-                break;
-
-            case ActionState.Recognizing:
-                SetHorizontalSpeed(0f);
-                stateTimer -= Time.deltaTime;
-                if (stateTimer <= 0f)
-                {
-                    RestoreBaseColor();
-                    actionState = ActionState.Active;
-                }
-                break;
-
-            case ActionState.Active:
-                ExecuteChargeOrApproach(delta);
-                break;
-
-            case ActionState.Spin:
-                ExecuteSpin(delta);
-                break;
-
-            case ActionState.Recovery:
-                SetHorizontalSpeed(0f);
-                stateTimer -= Time.deltaTime;
-                if (stateTimer <= 0f)
-                {
-                    actionState = ActionState.Patrol;
-                    direction *= -1;
-                }
-                break;
-        }
-    }
-
-    private bool CanSeePlayerForChargeMixer(Vector2 delta)
-    {
-        SpriteRenderer playerSprite = player.GetComponentInChildren<SpriteRenderer>();
-        bool facingBot = true;
-        if (playerSprite != null)
-            facingBot = (delta.x >= 0f) == !playerSprite.flipX;
-
-        float range = facingBot ? scoutFrontRange : scoutBackRange;
-        return Mathf.Abs(delta.x) <= range && Mathf.Abs(delta.y) <= verticalDetectionTolerance;
-    }
-
-    private void ExecuteChargeOrApproach(Vector2 delta)
-    {
-        SetHorizontalSpeed(direction * patrolSpeed * chargeSpeedMultiplier);
-
-        Vector2 pos = body != null ? body.position : (Vector2)transform.position;
-        bool hitWall = Physics2D.Raycast(pos + Vector2.up * 0.1f, Vector2.right * direction, wallCheckDistance, GameLayers.GroundMaskValue);
-        bool close = Mathf.Abs(delta.x) <= mixerAttackRange && Mathf.Abs(delta.y) <= mixerAttackVerticalRange;
-
-        if (type == BotType.MixerBot && close)
-        {
-            if (attackTimer <= 0f) BeginSpin();
-            else SetHorizontalSpeed(0f);
-            return;
-        }
-
-        if (type == BotType.MixerChargeBot && (close || hitWall))
-        {
-            if (attackTimer <= 0f) BeginSpin();
-            else SetHorizontalSpeed(0f);
-            return;
-        }
-
-    }
-
-    private void BeginSpin()
-    {
-        actionState = ActionState.Spin;
-        stateTimer = spinDuration;
-        spinHitTimer = 0f;
-        spinHitsLeft = spinHitCount;
-        SetHorizontalSpeed(0f);
-        if (attackVisualRenderer != null) attackVisualRenderer.enabled = true;
-    }
-
-    private void ExecuteSpin(Vector2 delta)
-    {
-        SetHorizontalSpeed(0f);
-        stateTimer -= Time.deltaTime;
-        spinHitTimer -= Time.deltaTime;
-
-        if (attackVisualTransform != null && attackVisualRenderer != null)
-        {
-            float progress = 1f - Mathf.Clamp01(stateTimer / Mathf.Max(0.01f, spinDuration));
-            float phase = progress * 2f;
-            float swingT = phase < 1f ? phase : phase - 1f;
-            float angle = phase < 1f ? Mathf.Lerp(-55f, 55f, swingT) : Mathf.Lerp(55f, -55f, swingT);
-
-            attackVisualTransform.localPosition = new Vector3(direction * mixerAttackRange * 0.5f, 0f, -0.1f);
-            attackVisualTransform.localRotation = Quaternion.Euler(0f, 0f, angle * direction);
-            attackVisualTransform.localScale = new Vector3(mixerAttackRange, mixerAttackVerticalRange * 2f, 1f);
-        }
-
-        if (spinHitsLeft > 0 && spinHitTimer <= 0f)
-        {
-            if (Mathf.Abs(delta.x) <= mixerAttackRange && Mathf.Abs(delta.y) <= mixerAttackVerticalRange)
-                DamagePlayer(mixerAttackDamage, new Vector2(direction * Mathf.Abs(mixerKnockback.x), mixerKnockback.y));
-
-            spinHitsLeft--;
-            spinHitTimer = spinHitInterval;
-        }
-
-        if (stateTimer <= 0f)
-        {
-            if (attackVisualRenderer != null) attackVisualRenderer.enabled = false;
-            if (attackVisualTransform != null) attackVisualTransform.localRotation = Quaternion.identity;
-            attackTimer = mixerAttackCooldown;
-            BeginRecovery();
-        }
-    }
-
-    private void BeginRecovery()
-    {
-        actionState = ActionState.Recovery;
-        stateTimer = recoverySeconds;
-        SetHorizontalSpeed(0f);
-    }
-
     // ------------------------------------------------------------------ Drone
 
     private void UpdateDrone()
@@ -981,7 +795,6 @@ public partial class BotAI : MonoBehaviour
                     if (Mathf.Abs(n.x) > 0.7f && n.x * runDirection < 0f) { BeginSprintStop(); break; }
                 }
             }
-            else if (type == BotType.MixerChargeBot && attackTimer <= 0f) BeginSpin();
         }
         TryBodyContactAttack(collision.collider);
     }
@@ -1073,8 +886,7 @@ public partial class BotAI : MonoBehaviour
         if (dead) return;
         dead = true;
         if (laser != null) laser.enabled = false;
-        if (attackVisualRenderer != null) attackVisualRenderer.enabled = false;
-        GearReward.Spawn(transform.position, gearReward);
+        if (gearReward > 0) GearReward.Spawn(transform.position, gearReward);
         Destroy(gameObject);
     }
 
@@ -1120,7 +932,6 @@ public partial class BotAI : MonoBehaviour
                 Gizmos.color = Color.yellow;
                 Gizmos.DrawWireSphere(origin, scoutFrontRange);
                 Gizmos.color = Color.red;
-                Gizmos.DrawWireCube(origin + Vector3.right * dir * (mixerAttackRange * 0.5f), new Vector3(mixerAttackRange, mixerAttackVerticalRange * 2f, 0.05f));
                 break;
         }
     }
@@ -1132,7 +943,5 @@ public partial class BotAI : MonoBehaviour
             health.Died -= OnDied;
             health.Damaged -= OnDamaged;
         }
-        if (attackVisualTransform != null)
-            Destroy(attackVisualTransform.gameObject);
     }
 }
